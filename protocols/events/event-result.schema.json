@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/alchemy/event-result.schema.json",
+  "title": "Alchemy Event Result v0.1",
+  "type": "object",
+  "required": ["event_id", "status", "outputs", "error", "duplicate"],
+  "properties": {
+    "event_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["processed", "duplicate", "failed"]},
+    "outputs": {"type": "array", "items": {"type": "object"}},
+    "error": {"type": "string"},
+    "duplicate": {"type": "boolean"}
+  },
+  "additionalProperties": false
+}

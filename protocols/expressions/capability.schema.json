@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/alchemy/capability.schema.json",
+  "title": "Alchemy Capability Descriptor v0.1",
+  "type": "object",
+  "required": ["name", "supported", "version", "description", "metadata"],
+  "properties": {
+    "name": {"type": "string", "minLength": 1},
+    "supported": {"type": "boolean"},
+    "version": {"type": "string"},
+    "description": {"type": "string"},
+    "metadata": {"type": "object"}
+  },
+  "additionalProperties": false
+}

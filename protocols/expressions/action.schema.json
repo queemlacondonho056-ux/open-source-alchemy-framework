@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/alchemy/action.schema.json",
+  "title": "Alchemy Action Request v0.1",
+  "type": "object",
+  "required": ["request_id", "action_type", "target", "payload", "safety_level", "approved", "metadata"],
+  "properties": {
+    "request_id": {"type": "string", "minLength": 1},
+    "action_type": {"type": "string", "minLength": 1},
+    "target": {"type": "string"},
+    "payload": {"type": "object"},
+    "safety_level": {"enum": ["normal", "sensitive", "physical"]},
+    "approved": {"type": "boolean"},
+    "metadata": {"type": "object"}
+  },
+  "additionalProperties": false
+}

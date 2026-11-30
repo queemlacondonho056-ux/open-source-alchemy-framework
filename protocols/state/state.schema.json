@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/alchemy/state.schema.json",
+  "title": "Alchemy State Snapshot v0.1",
+  "type": "object",
+  "required": ["state", "version", "timestamp", "modules", "errors"],
+  "properties": {
+    "state": {"enum": ["created", "initialized", "starting", "running", "stopping", "stopped", "failed"]},
+    "version": {"type": "integer", "minimum": 1},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["module_id", "capabilities", "detail"],
+        "properties": {
+          "module_id": {"type": "string"},
+          "capabilities": {"type": "array", "items": {"type": "string"}},
+          "detail": {"type": "object"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "metadata": {"type": "object"}
+  },
+  "additionalProperties": false
+}

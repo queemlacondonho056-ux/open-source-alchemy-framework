@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" role="img" aria-label="Open Source Alchemy Framework architecture">
+  <defs>
+    <style>
+      .bg { fill: #0f151c; }
+      .box { fill: #18232d; stroke: #4b6b7a; stroke-width: 2; rx: 14; }
+      .core { fill: #1d3040; stroke: #71c7d8; stroke-width: 3; rx: 18; }
+      .module { fill: #1a2732; stroke: #6e8b99; stroke-width: 2; rx: 12; }
+      .env { fill: #1b2b25; stroke: #7fbf9b; stroke-width: 2; rx: 12; }
+      .label { fill: #e8f2f6; font-family: Segoe UI, Arial, sans-serif; font-size: 22px; font-weight: 600; }
+      .small { fill: #b8ccd6; font-family: Segoe UI, Arial, sans-serif; font-size: 15px; }
+      .tiny { fill: #93abb8; font-family: Segoe UI, Arial, sans-serif; font-size: 13px; }
+      .line { stroke: #6f9aaa; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #7fbf9b; stroke-width: 2; fill: none; stroke-dasharray: 7 6; marker-end: url(#arrowGreen); }
+      .title { fill: #f2f8fa; font-family: Segoe UI, Arial, sans-serif; font-size: 34px; font-weight: 700; }
+      .sub { fill: #a9c2ce; font-family: Segoe UI, Arial, sans-serif; font-size: 17px; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6f9aaa"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7fbf9b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1200" height="780"/>
+  <text class="title" x="60" y="62">Open Source Alchemy Framework</text>
+  <text class="sub" x="60" y="92">A forge for virtual characters · public architecture v0.1</text>
+
+  <rect class="core" x="380" y="135" width="440" height="118"/>
+  <text class="label" x="600" y="177" text-anchor="middle">Soul / 灵魂</text>
+  <text class="small" x="600" y="204" text-anchor="middle">lifecycle · coordination · event processing</text>
+  <text class="small" x="600" y="228" text-anchor="middle">context assembly · delivery · status + feedback</text>
+
+  <rect class="module" x="60" y="335" width="200" height="100"/>
+  <text class="label" x="160" y="374" text-anchor="middle">Personality</text>
+  <text class="small" x="160" y="399" text-anchor="middle">blank template</text>
+
+  <rect class="module" x="290" y="335" width="200" height="100"/>
+  <text class="label" x="390" y="374" text-anchor="middle">Memory</text>
+  <text class="small" x="390" y="399" text-anchor="middle">records + retrieval</text>
+
+  <rect class="module" x="520" y="335" width="200" height="100"/>
+  <text class="label" x="620" y="374" text-anchor="middle">Wishes</text>
+  <text class="small" x="620" y="399" text-anchor="middle">priority + progress</text>
+
+  <rect class="module" x="750" y="335" width="200" height="100"/>
+  <text class="label" x="850" y="374" text-anchor="middle">LLM adapter</text>
+  <text class="small" x="850" y="399" text-anchor="middle">developer supplied</text>
+
+  <rect class="env" x="980" y="335" width="160" height="100"/>
+  <text class="label" x="1060" y="374" text-anchor="middle">Environment</text>
+  <text class="small" x="1060" y="399" text-anchor="middle">adapter</text>
+  <text class="tiny" x="1060" y="420" text-anchor="middle">DesktopPetAdapter</text>
+
+  <path class="line" d="M 600 253 L 600 300"/>
+  <path class="line" d="M 160 300 L 160 335"/>
+  <path class="line" d="M 390 300 L 390 335"/>
+  <path class="line" d="M 620 300 L 620 335"/>
+  <path class="line" d="M 850 300 L 850 335"/>
+  <path class="line" d="M 1060 300 L 1060 335"/>
+
+  <rect class="module" x="290" y="500" width="620" height="92"/>
+  <text class="label" x="600" y="535" text-anchor="middle">ContextBundle</text>
+  <text class="small" x="600" y="560" text-anchor="middle">personality + memories + wishes + shared state</text>
+
+  <rect class="module" x="290" y="625" width="620" height="78"/>
+  <text class="label" x="600" y="657" text-anchor="middle">ExpressionIntent / ActionRequest</text>
+  <text class="small" x="600" y="680" text-anchor="middle">text · emotion · actions · voice · safety policy</text>
+
+  <path class="line" d="M 620 435 L 620 500"/>
+  <path class="line" d="M 620 592 L 620 625"/>
+  <path class="dash" d="M 910 664 L 1060 435"/>
+  <text class="tiny" x="960" y="550">delivery</text>
+
+  <text class="tiny" x="60" y="742">A = subject / 主体 · B = foundation / 基础 · concrete code mapping is intentionally undefined in v0.1.</text>
+  <text class="tiny" x="60" y="762">MockSoulCore is a protocol demonstration, not a claim of consciousness or a private soul implementation.</text>
+</svg>

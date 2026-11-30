@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/alchemy/expression.schema.json",
+  "title": "Alchemy Expression Intent v0.1",
+  "type": "object",
+  "required": ["text", "emotion", "actions", "voice", "session_id", "metadata"],
+  "properties": {
+    "text": {"type": "string"},
+    "emotion": {"type": "string"},
+    "actions": {"type": "array", "items": {"type": "string"}},
+    "voice": {"type": "string"},
+    "session_id": {"type": "string"},
+    "metadata": {"type": "object"}
+  },
+  "additionalProperties": false
+}

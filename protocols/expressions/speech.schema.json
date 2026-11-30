@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/alchemy/speech.schema.json",
+  "title": "Alchemy Speech Intent v0.1",
+  "type": "object",
+  "required": ["speech_id", "text", "language", "voice_id", "session_id", "metadata"],
+  "properties": {
+    "speech_id": {"type": "string", "minLength": 1},
+    "text": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "minLength": 2},
+    "voice_id": {"type": "string"},
+    "session_id": {"type": "string"},
+    "metadata": {"type": "object"}
+  },
+  "additionalProperties": false
+}

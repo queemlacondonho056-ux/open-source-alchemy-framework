@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/alchemy/viseme.schema.json",
+  "title": "Alchemy Viseme Event v0.1",
+  "type": "object",
+  "required": ["viseme_id", "start_ms", "duration_ms", "sequence", "speech_id", "session_id", "metadata"],
+  "properties": {
+    "viseme_id": {"type": "string", "minLength": 1},
+    "start_ms": {"type": "integer", "minimum": 0},
+    "duration_ms": {"type": "integer", "minimum": 1},
+    "sequence": {"type": "integer", "minimum": 0},
+    "speech_id": {"type": "string"},
+    "session_id": {"type": "string"},
+    "metadata": {"type": "object"}
+  },
+  "additionalProperties": false
+}

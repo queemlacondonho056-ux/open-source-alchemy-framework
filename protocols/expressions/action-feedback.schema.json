@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/alchemy/action-feedback.schema.json",
+  "title": "Alchemy Action Feedback v0.1",
+  "type": "object",
+  "required": ["request_id", "status", "result", "error", "session_id", "timestamp_ms"],
+  "properties": {
+    "request_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["accepted", "running", "completed", "denied", "failed", "cancelled"]},
+    "result": {"type": "object"},
+    "error": {"type": "string"},
+    "session_id": {"type": "string"},
+    "timestamp_ms": {"type": "integer", "minimum": 0}
+  },
+  "additionalProperties": false
+}

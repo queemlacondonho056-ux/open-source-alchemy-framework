@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/alchemy/playback.schema.json",
+  "title": "Alchemy Audio Playback Event v0.1",
+  "type": "object",
+  "required": ["playback_id", "speech_id", "session_id", "state", "timestamp_ms", "error", "metadata"],
+  "properties": {
+    "playback_id": {"type": "string", "minLength": 1},
+    "speech_id": {"type": "string"},
+    "session_id": {"type": "string"},
+    "state": {"enum": ["queued", "started", "paused", "resumed", "completed", "stopped", "failed"]},
+    "timestamp_ms": {"type": "integer", "minimum": 0},
+    "error": {"type": "string"},
+    "metadata": {"type": "object"}
+  },
+  "additionalProperties": false
+}

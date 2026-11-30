@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/alchemy/safety.schema.json",
+  "title": "Alchemy Safety Policy v0.1",
+  "type": "object",
+  "required": ["allowed_actions", "denied_actions", "require_approval", "default_allow"],
+  "properties": {
+    "allowed_actions": {"type": "array", "items": {"type": "string"}},
+    "denied_actions": {"type": "array", "items": {"type": "string"}},
+    "require_approval": {"type": "array", "items": {"type": "string"}},
+    "default_allow": {"type": "boolean"}
+  },
+  "additionalProperties": false
+}

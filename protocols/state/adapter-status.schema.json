@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/alchemy/adapter-status.schema.json",
+  "title": "Alchemy Adapter Status v0.1",
+  "type": "object",
+  "required": ["adapter_id", "lifecycle", "connection_state", "healthy", "capabilities", "updated_at", "last_error", "metadata"],
+  "properties": {
+    "adapter_id": {"type": "string", "minLength": 1},
+    "lifecycle": {"enum": ["created", "started", "stopped", "error"]},
+    "connection_state": {"enum": ["disconnected", "connecting", "connected", "degraded", "error"]},
+    "healthy": {"type": "boolean"},
+    "capabilities": {"type": "array", "items": {"type": "string"}},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "last_error": {"type": "string"},
+    "metadata": {"type": "object"}
+  },
+  "additionalProperties": false
+}
