@@ -12,7 +12,17 @@ class LLMAdapter(Protocol):
         ...
 
 
-class EchoLLMAdapter:
+class BaseLLMAdapter:
+    """Small optional base class for developer adapters."""
+
+    adapter_id = "llm"
+    capabilities: tuple[str, ...] = ("chat",)
+
+    def complete(self, messages: list[dict[str, Any]], **kwargs: Any) -> str:
+        raise NotImplementedError("LLM adapter must implement complete()")
+
+
+class EchoLLMAdapter(BaseLLMAdapter):
     """离线、确定性的测试适配器；绝不发网络请求。"""
 
     adapter_id = "echo"

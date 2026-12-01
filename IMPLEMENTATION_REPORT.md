@@ -1,4 +1,4 @@
-# Implementation Report
+﻿# Implementation Report
 
 ## 1. Summary
 
@@ -167,7 +167,7 @@ No concrete code mapping is defined in this version. The public mock must not be
 
 See [TEST_REPORT.md](TEST_REPORT.md).
 
-Current result: 45 tests, 0 failures, 0 errors.
+Current result: 59 tests, 0 failures, 0 errors.
 
 ## 8. Known technical limitations
 

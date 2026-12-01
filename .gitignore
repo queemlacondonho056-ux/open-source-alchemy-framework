@@ -9,3 +9,6 @@ tests/last-run.txt
 build/
 dist/
 *.egg-info/
+
+# Local security tooling and audit reports (never published)
+.local-security/

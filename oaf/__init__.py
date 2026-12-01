@@ -24,7 +24,8 @@ from .core.soul_core import MockSoulCore, SoulCore
 from .modules.personality import BlankPersonalityModule
 from .modules.memory import InMemoryMemoryModule
 from .modules.wishes import SimpleWishModule
-from .modules.llm import EchoLLMAdapter
+from .modules.llm import BaseLLMAdapter, EchoLLMAdapter
+from .modules.base import Module
 from .adapters.base import BaseEnvironmentAdapter
 from .adapters.desktop_pet import DesktopPetAdapter, MockDesktopPetAdapter
 from .adapters.local_chat import LocalChatAdapter
@@ -37,10 +38,10 @@ __all__ = [
     "StateSnapshot", "VisemeEvent", "WishRecord",
     "SoulCore", "MockSoulCore",
     "BlankPersonalityModule", "InMemoryMemoryModule", "SimpleWishModule",
-    "EchoLLMAdapter",
+    "BaseLLMAdapter", "EchoLLMAdapter", "Module",
     "BaseEnvironmentAdapter", "DesktopPetAdapter", "MockDesktopPetAdapter",
     "LocalChatAdapter", "MockEnvironmentAdapter",
 ]
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 PROTOCOL_VERSION = "0.1"

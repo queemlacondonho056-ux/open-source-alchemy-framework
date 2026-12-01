@@ -30,16 +30,26 @@ Third-party assets are not included and are not automatically covered by Apache-
 
 ## 3. Copyright owner
 
-The final copyright owner name and copyright year are not yet confirmed.
+The confirmed copyright notice is:
 
-Current handling:
+```text
+Copyright 2026 lu zheng
+```
 
-- `LICENSE` contains the standard Apache-2.0 text;
-- the appendix retains the standard placeholders;
-- no real name, organization, character name or invented year is inserted;
-- the owner must confirm the copyright notice before public release.
+Applicable scope:
 
-The owner must not use a private character name as the copyright holder.
+- original project code;
+- original project documentation;
+- original project schemas and template files.
+
+The `LICENSE` file remains the complete standard Apache-2.0 text. Its appendix
+retains the standard placeholders; the project copyright notice above is the
+confirmed owner/year statement for this repository.
+
+No real name, organization, character name or invented year is used beyond the
+confirmed owner stated above.
+
+The owner has confirmed individual authorship and the year 2026.
 
 ## 4. Third-party code
 
@@ -54,10 +64,10 @@ The code uses only the Python standard library.
 Build dependency:
 
 ```text
-setuptools>=68
+setuptools>=77
 ```
 
-Setuptools is not bundled as source and is used only for packaging. Its own license must be observed when building a distribution.
+This is the current `pyproject.toml` build-system requirement. Setuptools is not bundled as source and is used only for packaging. Its own license must be observed when building a distribution.
 
 No third-party runtime source code is copied into this repository.
 

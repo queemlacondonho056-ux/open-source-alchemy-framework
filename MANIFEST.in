@@ -1,0 +1,17 @@
+# Packaging source manifest
+
+include README.md
+include LICENSE
+include pyproject.toml
+
+# Internal audit reports are intentionally NOT shipped in sdist.
+
+recursive-include docs *
+recursive-include examples *
+recursive-include protocols *
+recursive-include templates *
+recursive-include tests *
+
+exclude tests/last-run.txt
+global-exclude __pycache__
+global-exclude *.py[cod]

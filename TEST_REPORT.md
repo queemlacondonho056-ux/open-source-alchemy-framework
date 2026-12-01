@@ -22,14 +22,14 @@ python -B -m unittest discover -s tests -v
 ## 2. Result
 
 ```text
-Ran 45 tests in 0.211s
+Ran 59 tests in 0.287s
 
 OK
 ```
 
 Exit code: `0`.
 
-Original 24 tests remain in the suite. The 21 added hardening tests cover protocol validation, playback transitions, viseme sequencing, capability enforcement, EventResult and AdapterStatus.
+Original 45 tests remain in the suite. The 14 added Phase 6.1 tests cover packaged resources, external modules, custom LLM transport, custom environment, and multi-character isolation.
 
 Raw run log: `tests/last-run.txt` (ignored as a generated artifact).
 

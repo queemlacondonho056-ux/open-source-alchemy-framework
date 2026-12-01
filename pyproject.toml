@@ -1,17 +1,51 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "open-source-alchemy-framework"
-version = "0.1.0"
-description = "A neutral architecture and protocol kit for building virtual characters."
+version = "1.0.0"
+description = "A neutral, runnable architecture kit for building a virtual character from a blank personality."
 readme = "README.md"
-requires-python = ">=3.10"
-license = { text = "Apache-2.0" }
-dependencies = []
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+  { name = "lu zheng" },
+]
+keywords = ["virtual-character", "agent-architecture", "personality", "memory", "framework"]
 classifiers = [
-  "License :: OSI Approved :: Apache Software License",
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Libraries :: Application Frameworks",
 ]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["oaf*", "protocols*", "templates*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+protocols = [
+  "README.md",
+  "events/*.json",
+  "state/*.json",
+  "memory/*.json",
+  "wishes/*.json",
+  "expressions/*.json",
+]
+templates = [
+  "blank_personality/*.json",
+  "blank_personality/*.md",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

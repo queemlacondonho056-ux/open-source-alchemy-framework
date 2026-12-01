@@ -2,7 +2,7 @@
 
 ## 1. Requirements
 
-- Python 3.10 or newer;
+- Python 3.12 or newer;
 - no third-party runtime dependencies;
 - optional: a virtual environment inside this project only.
 
@@ -83,9 +83,17 @@ At minimum:
 
 Tests must be deterministic and offline.
 
-## 8. Versioning
+## 8. Versioning and maturity
 
-- `0.x` is unstable.
+- The current Python package release is `1.0.0`.
+- The supported runtime is Python 3.12 or newer.
+- The public core interfaces and protocols are defined and covered by the
+  independent test suite.
+- External environment adapters have different maturity levels. The included
+  desktop, local-chat and mock adapters are interface-level examples, not
+  production renderers, platform connectors or robot controllers.
+- A Mock implementation is not a real device implementation and must not be
+  described as production-ready.
 - Protocol changes need a version bump and migration note.
 - Do not silently change a schema.
 - Keep public dataclasses backward-compatible within a release line where possible.

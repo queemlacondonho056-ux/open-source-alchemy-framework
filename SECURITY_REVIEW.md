@@ -33,13 +33,33 @@ It does not contain:
 
 ## 3. Network and credentials
 
-- No HTTP client, socket listener, WebSocket client or LLM SDK is used by the package.
-- `EchoLLMAdapter` is offline and deterministic.
-- No environment variable is read for credentials.
-- No telemetry or remote logging exists.
-- Tests use no network.
+Core framework:
 
-A developer adding a real LLM or platform adapter must add credential handling and review it separately.
+- the `oaf` package contains no HTTP client, socket listener, WebSocket
+  client, LLM SDK, telemetry or remote logging;
+- `EchoLLMAdapter` is offline and deterministic;
+- the core does not read credentials from environment variables;
+- core tests use no network.
+
+Optional example:
+
+- `examples/custom_llm/adapter.py` provides an optional OpenAI-compatible
+  adapter;
+- when a developer deliberately configures it without a mock transport, it
+  can use `urllib.request` to contact an external HTTP endpoint;
+- its tests use a mock transport, no real key and no network request;
+- the example is not part of the installed core wheel.
+
+External developers:
+
+- any real model service, social connector, SDK or platform adapter they add
+  has its own network, credential and privacy risk;
+- credentials must be supplied by the developer, never committed to this
+  repository;
+- the model service must not be treated as an authorization boundary.
+
+A developer adding a real LLM or platform adapter must add credential handling
+and review it separately.
 
 ## 4. Threat model
 
@@ -129,14 +149,14 @@ The public tests include a check that no source/doc file contains the private pr
 - No encryption.
 - No audit log.
 - No platform compliance review.
-- No license selected yet.
+- No provider-specific production integration review.
 
 ## 11. Release condition
 
 Do not publish until:
 
 1. the owner reviews all files;
-2. a license is selected;
+2. the Apache-2.0 license remains current and reviewed;
 3. a secret scan is run on the final tree;
 4. third-party assets are reviewed;
 5. the test report is current;
