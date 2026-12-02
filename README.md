@@ -122,7 +122,7 @@ Docs:
 - [ENVIRONMENT_ADAPTER.md](docs/ENVIRONMENT_ADAPTER.md)
 - [MULTI_CHARACTER.md](docs/MULTI_CHARACTER.md)
 
-The package version is `1.0.0`; the release label is `v1.0.0`.
+The package version is `1.0.1`; the release label is `v1.0.1`.
 
 ## Repository map
 
@@ -181,7 +181,7 @@ Internal audit records such as the implementation, security, test and original-p
 
 ## Status
 
-Version `1.0.0` is the release-freeze candidate, not a public release.
+Version `1.0.1` is the current public patch release.
 
 - License: Apache License 2.0.
 - No GitHub upload, remote repository or deployment is authorized.

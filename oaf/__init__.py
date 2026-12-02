@@ -43,5 +43,5 @@ __all__ = [
     "LocalChatAdapter", "MockEnvironmentAdapter",
 ]
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 PROTOCOL_VERSION = "0.1"

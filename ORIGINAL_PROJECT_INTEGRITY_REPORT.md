@@ -20,21 +20,14 @@ Checks performed before creating files:
 | Symlink/junction risk at target | no target existed; no link used |
 | Target created inside the authorized location | yes |
 
-The new project was created at the owner-authorized location:
+The new project was created at the owner-authorized workspace (path omitted).
 
-```text
-D:\DSH\open-source-alchemy-framework
-```
-
-The original project is a sibling directory. No symbolic link, junction or directory mount was used to bridge them.
+The original project resides outside this workspace. No symbolic link, junction or
+directory mount was used to bridge them.
 
 ## 3. Direct write audit
 
-All files authored by this task are inside:
-
-```text
-D:\DSH\open-source-alchemy-framework
-```
+All files authored by this task are inside the authorized workspace (path omitted).
 
 Direct operations used in this task targeted only that directory.
 
