@@ -1,0 +1,117 @@
+name: Publish to PyPI
+
+# Trusted Publishing (OIDC) - no API tokens, no secrets.
+# PyPI publisher must be configured as:
+#   Project:     open-source-alchemy-framework
+#   Owner:       queemlacondonho056-ux
+#   Repository:  open-source-alchemy-framework
+#   Workflow:    publish.yml
+#   Environment: pypi
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing GitHub Release tag to publish (must be present in the SHA-256 allowlist below)"
+        required: true
+        default: "v1.0.1"
+        type: string
+  release:
+    types: [published]
+
+concurrency:
+  group: pypi-publish-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Verify release artifacts and publish
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/open-source-alchemy-framework/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Resolve release tag
+        id: resolve
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+          else
+            TAG="${{ inputs.release_tag }}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Resolved tag: ${TAG}"
+
+      - name: Show context
+        run: |
+          echo "event=${{ github.event_name }}"
+          echo "repository=${{ github.repository }}"
+          echo "commit=${{ github.sha }}"
+          echo "tag=${{ steps.resolve.outputs.tag }}"
+
+      - name: Download release artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.resolve.outputs.tag }}"
+          mkdir -p dist
+          gh release download "${TAG}" \
+            --repo "${{ github.repository }}" \
+            --dir dist \
+            --pattern '*.whl' \
+            --pattern '*.tar.gz'
+          ls -l dist
+
+      - name: Verify artifact count, names and SHA-256
+        env:
+          TAG: ${{ steps.resolve.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 - "${TAG}" <<'PY'
+          import glob, hashlib, os, sys
+
+          tag = sys.argv[1]
+
+          # Approved allowlist. A release is publishable only if every artifact
+          # name and its SHA-256 appear here. Unregistered versions fail closed.
+          ALLOW = {
+              "v1.0.1": {
+                  "open_source_alchemy_framework-1.0.1-py3-none-any.whl":
+                      "ac6b61388947fc88e26406d954e742c6a2bd38f1df95d69ab9556856f517ee80",
+                  "open_source_alchemy_framework-1.0.1.tar.gz":
+                      "a30cbeec8697b0aef0f09eee0019230608139215d1151b9c901d202b8ecd3456",
+              },
+          }
+
+          if tag not in ALLOW:
+              sys.exit("FAIL: release tag %r is not in the approved SHA-256 allowlist" % tag)
+
+          expected = ALLOW[tag]
+          actual = sorted(os.path.basename(p) for p in glob.glob("dist/*"))
+          if actual != sorted(expected):
+              sys.exit("FAIL: artifact set mismatch: expected=%s actual=%s" % (sorted(expected), actual))
+
+          for name, want in expected.items():
+              path = os.path.join("dist", name)
+              got = hashlib.sha256(open(path, "rb").read()).hexdigest()
+              if got != want:
+                  sys.exit("FAIL: sha256 mismatch for %s: %s != %s" % (name, got, want))
+              size = os.path.getsize(path)
+              print("OK %s size=%d sha256=%s" % (name, size, got))
+
+          print("Verification passed for %s" % tag)
+          PY
+
+      - name: Publish to PyPI (OIDC, no token)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+          attestations: false
