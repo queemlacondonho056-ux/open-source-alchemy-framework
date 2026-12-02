@@ -152,35 +152,42 @@ The **Soul** is defined as the core mechanism through which all modules, includi
 
 `A` is the **subject**; `B` is the **foundation**. Their concrete code mapping is intentionally undefined in this version. Do not infer it from the mock.
 
-## Layered architecture at a glance
+## Architecture at a glance — the Soul at the centre
+
+The **Soul core** is not one layer among others: it is the mechanism through which personality, memory, wishes, environment adapters, protocols and resources all operate.
+
+Each module plugs in through `contribute_context()` and answers with structured context (`personality`, `memories`, `wishes`); adapters receive events and send expression intents. The arrows are therefore bidirectional: the Soul pulls context in, and pushes intents out. The protocol and resource layers are the shared substrate underneath.
+
+![Architecture: the Soul and its modules](docs/ARCHITECTURE_LAYERS.svg)
+
+
+<details>
+<summary>Plain-text version</summary>
 
 ```text
-① environment layer      LocalChatAdapter · DesktopPetAdapter · MockEnvironmentAdapter
-                         contract: BaseEnvironmentAdapter.send(intent) / receive(event)
-                    ▲ DeliveryReceipt              │ Event
-② soul core layer        SoulCore (ABC) · MockSoulCore (reference implementation)
-                         init / start / tick / shutdown / register_module
-                         receive_event → EventProcessor
-                         build_context → ContextBundle {personality, memories, wishes, shared}
-                         deliver → SafetyPolicy check → DeliveryReceipt
-                         composed of ModuleRegistry · LifecycleState · StatusCollector
-                    ▲ contribute_context(dict)     │ on_event / tick
-③ module layer           Module (base class)
-                         personality ← BlankPersonalityModule
-                         memory      ← InMemoryMemoryModule
-                         wishes      ← SimpleWishModule
-                         llm         ← BaseLLMAdapter / EchoLLMAdapter
-                    ▲ dataclasses                  │ JSON Schema
-④ protocol layer         oaf.protocols + protocols/*.schema.json
-                         Event · EventResult · StateSnapshot · MemoryRecord · WishRecord
-                         ExpressionIntent · ActionRequest · ActionFeedback · SafetyPolicy
-                         SpeechIntent · VisemeEvent · AudioPlaybackEvent · CapabilityDescriptor
-                         AdapterStatus · ConnectionState · ContextBundle · DeliveryReceipt
-                    ▲ oaf.resources
-⑤ resource layer         protocols/ (14 schemas) · templates/blank_personality/
+                 +--------------+   +--------------+
+                 | Personality  |   |    Memory    |
+                 +------+-------+   +------+-------+
+                        |  context / events  |
+                 +------v------------------v-------+
+                 |            SOUL CORE            |
+                 |  lifecycle  ·  coordination     |
+                 |  build_context  ·  deliver      |
+                 +------^------------------^-------+
+                        |                  |
+                 +------+-------+   +------+-------+
+                 |    Wishes    |   | Environment  |
+                 +--------------+   +--------------+
+   ----------------------------------------------------
+     Protocol layer   (14 JSON Schemas + dataclasses)
+   ----------------------------------------------------
+     Resource layer   (oaf.resources · templates/)
+   ----------------------------------------------------
 ```
 
-Layers ③ and ④ define contracts only: no character persona, memory or wish content ships with them.
+</details>
+
+The protocol and resource layers define contracts only: no character persona, memory or wish content ships with them.
 
 ## Three data flows
 
