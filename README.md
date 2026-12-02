@@ -152,6 +152,143 @@ The **Soul** is defined as the core mechanism through which all modules, includi
 
 `A` is the **subject**; `B` is the **foundation**. Their concrete code mapping is intentionally undefined in this version. Do not infer it from the mock.
 
+## Layered architecture at a glance
+
+```text
+① environment layer      LocalChatAdapter · DesktopPetAdapter · MockEnvironmentAdapter
+                         contract: BaseEnvironmentAdapter.send(intent) / receive(event)
+                    ▲ DeliveryReceipt              │ Event
+② soul core layer        SoulCore (ABC) · MockSoulCore (reference implementation)
+                         init / start / tick / shutdown / register_module
+                         receive_event → EventProcessor
+                         build_context → ContextBundle {personality, memories, wishes, shared}
+                         deliver → SafetyPolicy check → DeliveryReceipt
+                         composed of ModuleRegistry · LifecycleState · StatusCollector
+                    ▲ contribute_context(dict)     │ on_event / tick
+③ module layer           Module (base class)
+                         personality ← BlankPersonalityModule
+                         memory      ← InMemoryMemoryModule
+                         wishes      ← SimpleWishModule
+                         llm         ← BaseLLMAdapter / EchoLLMAdapter
+                    ▲ dataclasses                  │ JSON Schema
+④ protocol layer         oaf.protocols + protocols/*.schema.json
+                         Event · EventResult · StateSnapshot · MemoryRecord · WishRecord
+                         ExpressionIntent · ActionRequest · ActionFeedback · SafetyPolicy
+                         SpeechIntent · VisemeEvent · AudioPlaybackEvent · CapabilityDescriptor
+                         AdapterStatus · ConnectionState · ContextBundle · DeliveryReceipt
+                    ▲ oaf.resources
+⑤ resource layer         protocols/ (14 schemas) · templates/blank_personality/
+```
+
+Layers ③ and ④ define contracts only: no character persona, memory or wish content ships with them.
+
+## Three data flows
+
+| Flow | Call chain |
+|---|---|
+| Event in | environment → `adapter.receive(event)` → `core.receive_event()` → `EventProcessor` → module `on_event()` → `EventResult` |
+| Context build | `core.build_context(session, text)` → each module `contribute_context()` → merged `ContextBundle` |
+| Expression out | `core.deliver(intent)` → `SafetyPolicy.check()` → `DeliveryReceipt` → `adapter.send(intent)` |
+
+`ContextBundle` merges per field: `personality` by `update`, `memories` and `wishes` by `extend`, everything else into `shared`.
+
+## Extension points
+
+| Replace | Subclass / implement | Required | Optional |
+|---|---|---|---|
+| Personality | `Module` (`module_id = "personality"`) | `contribute_context()` returning `{"personality": {...}}` | `on_start`, `tick`, `status` |
+| Memory | `Module` | `contribute_context()` returning `{"memories": [...]}` | own `remember` / `recall` |
+| Wishes | `Module` | `contribute_context()` returning `{"wishes": [...]}` | own `feedback` |
+| LLM | `BaseLLMAdapter` / `LLMAdapter` | `complete(messages, **kwargs) -> str` | `adapter_id` |
+| Environment or pet | `BaseEnvironmentAdapter` | `send(intent) -> dict` | `start`, `stop`, `health` |
+| Whole kernel | `SoulCore` (ABC) | the nine abstract methods | — |
+
+## Embedding recipes
+
+Minimal runnable core:
+
+```python
+from oaf import (MockSoulCore, BlankPersonalityModule, InMemoryMemoryModule,
+                 SimpleWishModule, LocalChatAdapter, EchoLLMAdapter)
+
+core = MockSoulCore(name="my-app")
+core.register_module(BlankPersonalityModule.from_file(
+    "templates/blank_personality/personality.json"))
+core.register_module(InMemoryMemoryModule())
+core.register_module(SimpleWishModule())
+core.init(); core.start()          # register every module before start()
+
+chat = LocalChatAdapter(core, EchoLLMAdapter())   # swap in your own LLM adapter
+chat.start(core)
+print(chat.send_text("hello", session_id="demo").text)
+core.shutdown()
+```
+
+Replace memory with your own store:
+
+```python
+from oaf import Module
+
+class MyMemory(Module):
+    module_id = "my-memory"
+    capabilities = ("memory", "recall")
+
+    def __init__(self, store): self.store = store
+
+    def contribute_context(self, core, session_id, user_text):
+        return {"memories": self.store.search(session_id, user_text, limit=5)}
+```
+
+Contribute structured context only; do not build the final prompt inside a module.
+
+Plug in your own LLM:
+
+```python
+from oaf import BaseLLMAdapter
+
+class MyLLM(BaseLLMAdapter):
+    adapter_id = "my-llm"
+    def complete(self, messages, **kwargs) -> str:
+        return my_client.chat(messages, **kwargs)
+```
+
+`messages` is a list of `{"role": ..., "content": ...}`. `EchoLLMAdapter` is an offline,
+deterministic substitute that never performs a network call.
+
+Attach your own carrier:
+
+```python
+from oaf import BaseEnvironmentAdapter
+
+class MyPet(BaseEnvironmentAdapter):
+    adapter_id = "my-pet"
+    capabilities = ("text_in", "text_out", "expression")
+
+    def send(self, intent):           # ExpressionIntent | ActionRequest
+        self.render(intent.to_dict())
+        return {"ok": True}
+```
+
+`receive(event)` is provided by the base class and forwards to the core.
+
+Inject a raw protocol event:
+
+```python
+from oaf import Event
+
+result = adapter.receive(Event(event_type="chat.message", source="my-platform",
+                               session_id="user-42", payload={"text": "hello"}))
+print(result.status, result.outputs)
+```
+
+Read packaged resources from a source checkout or an installed wheel:
+
+```python
+from oaf import resources
+schema = resources.protocol_json("events", "event.schema.json")
+personality = resources.blank_personality_data()
+```
+
 ## Important distinctions
 
 | Layer | What it means |
@@ -177,14 +314,14 @@ Nothing here claims that the mock has subjective experience, consciousness, auto
 - [LICENSE](LICENSE) — Apache License 2.0
 - [LICENSE_REVIEW.md](LICENSE_REVIEW.md) — license scope and copyright status
 
-Internal audit records such as the implementation, security, test and original-project integrity reports are maintained outside the public repository. They remain available for the owner's release review but are not part of the public package.
+The implementation, license, security, test and original-project integrity review reports are published at the repository root for transparency. Phase-by-phase audit records that contain host-specific details are kept outside the public repository and are not part of the public package.
 
 ## Status
 
 Version `1.0.1` is the current public patch release.
 
 - License: Apache License 2.0.
-- No GitHub upload, remote repository or deployment is authorized.
+- Published as a GitHub repository and as the `v1.0.1` GitHub Release; PyPI publication is still pending.
 - Real social connectors and physical-world control are out of scope.
 - The framework must be reviewed by the project owner before publication.
 
