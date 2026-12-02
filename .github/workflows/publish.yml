@@ -1,18 +1,28 @@
 name: Publish to PyPI
 
 # Trusted Publishing (OIDC) - no API tokens, no secrets.
-# PyPI publisher must be configured as:
+# PyPI publisher binding:
 #   Project:     open-source-alchemy-framework
 #   Owner:       queemlacondonho056-ux
 #   Repository:  open-source-alchemy-framework
 #   Workflow:    publish.yml
 #   Environment: pypi
+#
+# Hardening rules enforced here:
+#   1. No GitHub Expression is interpolated into shell source; all dynamic
+#      values arrive through the environment.
+#   2. The release tag is validated BEFORE it is written to GITHUB_OUTPUT.
+#   3. Only strict stable semver tags vX.Y.Z are accepted (no leading zeros,
+#      no pre-release, no build metadata, no control characters).
+#   4. Draft / pre-release GitHub Releases are refused.
+#   5. A release is publishable only if every artifact name and its SHA-256
+#      appear in the allowlist below (fail-closed for new versions).
 
 on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Existing GitHub Release tag to publish (must be present in the SHA-256 allowlist below)"
+        description: "Existing GitHub Release tag to publish (stable semver vX.Y.Z)"
         required: true
         default: "v1.0.1"
         type: string
@@ -37,34 +47,79 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - name: Resolve release tag
+      - name: Resolve and validate release tag
         id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "release" ]; then
-            TAG="${{ github.event.release.tag_name }}"
+
+          if [ "${EVENT_NAME}" = "release" ]; then
+            TAG="${RELEASE_TAG}"
           else
-            TAG="${{ inputs.release_tag }}"
+            TAG="${INPUT_TAG}"
           fi
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "Resolved tag: ${TAG}"
+
+          # Reject control characters (CR / LF / TAB) before any pattern match,
+          # so a multi-line value can never be accepted by a line-oriented match.
+          case "${TAG}" in
+            *$'\n'*|*$'\r'*|*$'\t'*)
+              echo "::error::Rejected tag: contains control characters"
+              exit 1
+              ;;
+          esac
+
+          # Strict stable semver: vMAJOR.MINOR.PATCH only.
+          # Leading zeros, pre-release suffixes and build metadata are rejected.
+          if [[ ! "${TAG}" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Rejected tag '${TAG}': expected strict stable semver vX.Y.Z"
+            exit 1
+          fi
+
+          # GITHUB_OUTPUT is written only after validation succeeds.
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "Validated tag: ${TAG}"
 
       - name: Show context
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+          TAG: ${{ steps.resolve.outputs.tag }}
         run: |
-          echo "event=${{ github.event_name }}"
-          echo "repository=${{ github.repository }}"
-          echo "commit=${{ github.sha }}"
-          echo "tag=${{ steps.resolve.outputs.tag }}"
+          set -euo pipefail
+          echo "event=${EVENT_NAME}"
+          echo "repository=${REPOSITORY}"
+          echo "commit=${COMMIT_SHA}"
+          echo "tag=${TAG}"
+
+      - name: Refuse draft or pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+        run: |
+          set -euo pipefail
+          DRAFT="$(gh release view "${TAG}" --repo "${REPOSITORY}" --json isDraft --jq '.isDraft')"
+          PRE="$(gh release view "${TAG}" --repo "${REPOSITORY}" --json isPrerelease --jq '.isPrerelease')"
+          echo "draft=${DRAFT} prerelease=${PRE}"
+          if [ "${DRAFT}" = "true" ] || [ "${PRE}" = "true" ]; then
+            echo "::error::Release ${TAG} is draft or prerelease; refusing to publish"
+            exit 1
+          fi
 
       - name: Download release artifacts
         env:
           GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ steps.resolve.outputs.tag }}
         run: |
           set -euo pipefail
-          TAG="${{ steps.resolve.outputs.tag }}"
           mkdir -p dist
           gh release download "${TAG}" \
-            --repo "${{ github.repository }}" \
+            --repo "${REPOSITORY}" \
             --dir dist \
             --pattern '*.whl' \
             --pattern '*.tar.gz'
@@ -104,8 +159,7 @@ jobs:
               got = hashlib.sha256(open(path, "rb").read()).hexdigest()
               if got != want:
                   sys.exit("FAIL: sha256 mismatch for %s: %s != %s" % (name, got, want))
-              size = os.path.getsize(path)
-              print("OK %s size=%d sha256=%s" % (name, size, got))
+              print("OK %s size=%d sha256=%s" % (name, os.path.getsize(path), got))
 
           print("Verification passed for %s" % tag)
           PY
