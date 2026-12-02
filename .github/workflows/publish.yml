@@ -74,7 +74,7 @@ jobs:
           # Strict stable semver: vMAJOR.MINOR.PATCH only.
           # Leading zeros, pre-release suffixes and build metadata are rejected.
           if [[ ! "${TAG}" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "::error::Rejected tag '${TAG}': expected strict stable semver vX.Y.Z"
+            echo "::error::Rejected tag: expected strict stable semver vX.Y.Z"
             exit 1
           fi
 
@@ -152,7 +152,16 @@ jobs:
           expected = ALLOW[tag]
           actual = sorted(os.path.basename(p) for p in glob.glob("dist/*"))
           if actual != sorted(expected):
-              sys.exit("FAIL: artifact set mismatch: expected=%s actual=%s" % (sorted(expected), actual))
+              # File names come from the GitHub Release and are externally
+              # controlled. Escape them so they cannot forge GitHub Actions
+              # annotations, inject ANSI sequences, or break the log line.
+              safe_actual = [
+                  name.encode("unicode_escape").decode("ascii") for name in actual
+              ]
+              sys.exit(
+                  "FAIL: artifact set mismatch: expected=%s actual=%s"
+                  % (sorted(expected), safe_actual)
+              )
 
           for name, want in expected.items():
               path = os.path.join("dist", name)
