@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "open-source-alchemy-framework"
-version = "1.0.1"
+version = "1.1.0"
 description = "A neutral, runnable architecture kit for building a virtual character from a blank personality."
 readme = "README.md"
 requires-python = ">=3.12"

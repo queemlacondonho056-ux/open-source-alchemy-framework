@@ -104,6 +104,31 @@ The same upper-layer protocol can be implemented by a Live2D carrier, a Godot 3D
 - Keep the same event/context/feedback contracts while changing the underlying technology.
 - Use the mock core as an executable specification, not as a claim about consciousness.
 
+## Long-running runtime (v1.1)
+
+Version 1.1 adds optional ports for applications that need to survive restarts:
+
+```python
+from oaf import (
+    ContextAssembler, ContextPolicy, JsonSessionStore,
+    JsonlEventStore, JsonMemoryStore,
+)
+```
+
+The public package still ships no character content and no production database.
+The new pieces are:
+
+- `oaf/ports.py` — `SessionStore`, `EventStore`, `MemoryStore` protocols;
+- `oaf/persistence.py` — JSON/JSONL reference stores;
+- `oaf/context.py` — history window, rolling summary, compaction policy;
+- `oaf/policies.py` — proactive, autonomy, outbound and approval policies;
+- `oaf/continuity.py` — optional identity fingerprint;
+- `oaf/migrations.py` — additive state-schema migration.
+
+See [LONG_RUNNING.md](docs/LONG_RUNNING.md) for the contracts and tradeoffs.
+The reference stores are single-process development stores, not a production
+database.
+
 ## Developer entry points
 
 ```text
@@ -111,6 +136,8 @@ examples/custom_modules/       replace personality, memory and wishes
 examples/custom_llm/           OpenAI-compatible adapter with a mock transport
 examples/custom_environment/   custom carrier and capability lifecycle
 examples/multi_character/      two isolated characters in one process
+examples/persistent_runtime/   session, event and memory stores
+examples/proactive_policy/     proactive and wish-activation decisions
 ```
 
 Docs:
@@ -121,8 +148,10 @@ Docs:
 - [LLM_INTEGRATION.md](docs/LLM_INTEGRATION.md)
 - [ENVIRONMENT_ADAPTER.md](docs/ENVIRONMENT_ADAPTER.md)
 - [MULTI_CHARACTER.md](docs/MULTI_CHARACTER.md)
+- [LONG_RUNNING.md](docs/LONG_RUNNING.md) — persistence, context compaction,
+  proactive/autonomy policies, continuity and migration
 
-The package version is `1.0.1`; the release label is `v1.0.1`.
+The package version is `1.1.0`; the previous release label was `v1.0.1`.
 
 ## Repository map
 
@@ -133,6 +162,12 @@ oaf/                  public package
   core/               lifecycle, coordination, event processing, status, mock core
   modules/            module base, blank personality, minimal memory/wishes, LLM adapter
   adapters/           environment base, local chat, mock environment, desktop pet
+  ports.py            optional long-running storage protocols
+  persistence.py      JSON/JSONL reference stores
+  context.py          history, summaries, compaction policy
+  policies.py         proactive, autonomy, outbound and approval policies
+  continuity.py       optional identity anchor
+  migrations.py       additive state-schema migration
 templates/            blank personality template
 examples/             runnable minimal character
 tests/                independent tests
@@ -302,9 +337,10 @@ personality = resources.blank_personality_data()
 |---|---|
 | Observed architecture | Patterns extracted from a private reference implementation; no private code copied |
 | Generalized concept | Public vocabulary and principles |
-| Public interface | Contracts in `protocols/` and `docs/INTERFACES.md` |
+| Public interface | Contracts in `protocols/`, `oaf/ports.py` and `docs/INTERFACES.md` |
 | Mock implementation | `MockSoulCore` and minimal modules; for learning and tests |
-| Not implemented | Provider-specific real LLM integrations, social platforms, production memory, Live2D/3D/ROS2 control |
+| Reference runtime pieces | JSON/JSONL stores, context policy and decision policies; development references, not production services |
+| Not implemented | Provider-specific real LLM integrations, social platforms, production databases, Live2D/3D/ROS2 control |
 
 Nothing here claims that the mock has subjective experience, consciousness, autonomous self-modification, or the full capability of the private system.
 
@@ -318,6 +354,8 @@ Nothing here claims that the mock has subjective experience, consciousness, auto
 - [MODULE_GUIDE.md](docs/MODULE_GUIDE.md) — extending personality, memory and wishes
 - [ENVIRONMENT_GUIDE.md](docs/ENVIRONMENT_GUIDE.md) — environment adapters
 - [DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md) — local development and testing
+- [LONG_RUNNING.md](docs/LONG_RUNNING.md) — persistence, context, policies,
+  continuity and migration
 - [LICENSE](LICENSE) — Apache License 2.0
 - [LICENSE_REVIEW.md](LICENSE_REVIEW.md) — license scope and copyright status
 
@@ -325,10 +363,12 @@ The implementation, license, security, test and original-project integrity revie
 
 ## Status
 
-Version `1.0.1` is the current public patch release.
+Version `1.1.0` adds optional long-running ports, reference persistence,
+context compaction, autonomy/proactive policies, and continuity anchors.
 
 - License: Apache License 2.0.
-- Published as a GitHub repository and as the `v1.0.1` GitHub Release; PyPI publication is still pending.
+- The last published release is `v1.0.1`; version `1.1.0` is the current source
+  update and is still pending owner review and a new release.
 - Real social connectors and physical-world control are out of scope.
 - The framework must be reviewed by the project owner before publication.
 

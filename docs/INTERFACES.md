@@ -470,3 +470,23 @@ Schema: `protocols/events/event-result.schema.json`.
 ```
 
 Schema: `protocols/state/adapter-status.schema.json`.
+
+## 21. Long-running ports (v1.1)
+
+The optional runtime ports are structural protocols, not additional core
+classes:
+
+- `SessionStore` — `load`, `append`, `reset`, `summary`, `set_summary`,
+  `compact`;
+- `EventStore` — `append`, `replay`, `has`;
+- `MemoryStore` — `remember`, `recall`, `mark_used`, `supersede`, `archive`,
+  `all`.
+
+`ContextAssembler` builds a message list from a `SessionStore` and a
+`ContextPolicy`. `ProactivePolicy`, `AutonomyPolicy`, `OutboundPolicy` and
+`ContinuityAnchor` are pure decision helpers. They do not call a model, send a
+message or mutate platform state.
+
+The JSON/JSONL stores in `oaf.persistence` are single-process development
+references. The event protocol remains `0.1`; new fields are optional. See
+[LONG_RUNNING.md](LONG_RUNNING.md).

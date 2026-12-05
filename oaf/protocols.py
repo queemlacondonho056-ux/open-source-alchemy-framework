@@ -122,6 +122,9 @@ class MemoryRecord:
     status: str = "active"
     created_at: str = field(default_factory=utcnow)
     metadata: dict[str, Any] = field(default_factory=dict)
+    last_used_at: str = ""
+    use_count: int = 0
+    superseded_by: str = ""
 
     def __post_init__(self) -> None:
         _text(self.memory_id, "memory_id")
@@ -132,6 +135,10 @@ class MemoryRecord:
             raise ValueError(f"invalid memory status: {self.status}")
         if not isinstance(self.tags, list) or not isinstance(self.metadata, dict):
             raise ValueError("tags must be a list and metadata must be an object")
+        if not isinstance(self.last_used_at, str) or not isinstance(self.superseded_by, str):
+            raise ValueError("last_used_at and superseded_by must be strings")
+        if type(self.use_count) is not int or self.use_count < 0:
+            raise ValueError("use_count must be an integer >= 0")
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -149,6 +156,10 @@ class WishRecord:
     source: str = "developer"
     plan: list[str] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)
+    confidence: float = 0.5
+    activation_score: float = 0.0
+    activated_at: str = ""
+    cooldown_until: str = ""
 
     def __post_init__(self) -> None:
         _text(self.wish_id, "wish_id")
@@ -156,10 +167,14 @@ class WishRecord:
         _number(self.priority, "priority")
         _number(self.urgency, "urgency")
         _number(self.progress, "progress")
+        _number(self.confidence, "confidence")
+        _number(self.activation_score, "activation_score")
         if self.status not in {"active", "done", "paused", "archived"}:
             raise ValueError(f"invalid wish status: {self.status}")
         if not isinstance(self.plan, list) or not isinstance(self.metadata, dict):
             raise ValueError("plan must be a list and metadata must be an object")
+        if not isinstance(self.activated_at, str) or not isinstance(self.cooldown_until, str):
+            raise ValueError("activated_at and cooldown_until must be strings")
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -246,6 +261,10 @@ class ContextBundle:
     memories: list[dict[str, Any]] = field(default_factory=list)
     wishes: list[dict[str, Any]] = field(default_factory=list)
     shared: dict[str, Any] = field(default_factory=dict)
+    history: list[dict[str, Any]] = field(default_factory=list)
+    summary: str = ""
+    channel_context: list[dict[str, Any]] = field(default_factory=list)
+    token_budget: int = 0
 
     def system_prompt(self) -> str:
         name = self.personality.get("name") or "Unnamed Character"
@@ -256,6 +275,12 @@ class ContextBundle:
         if boundaries:
             lines.append("Boundaries:")
             lines.extend(f"- {item}" for item in boundaries)
+        if self.summary:
+            lines.append("Earlier conversation summary:")
+            lines.append(self.summary)
+        if self.channel_context:
+            lines.append("Recent cross-session context:")
+            lines.extend(f"- {item.get('text', '')}" for item in self.channel_context)
         if self.memories:
             lines.append("Relevant memory:")
             lines.extend(f"- {item.get('text', '')}" for item in self.memories)

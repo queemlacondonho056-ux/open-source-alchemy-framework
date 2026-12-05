@@ -85,7 +85,7 @@ Tests must be deterministic and offline.
 
 ## 8. Versioning and maturity
 
-- The current Python package release is `1.0.1`.
+- The current Python package version is `1.1.0`.
 - The supported runtime is Python 3.12 or newer.
 - The public core interfaces and protocols are defined and covered by the
   independent test suite.

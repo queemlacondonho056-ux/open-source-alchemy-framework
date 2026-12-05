@@ -213,7 +213,18 @@ The architecture expects repeated turns, not one-shot prompts. A developer can a
 - environment state;
 - evaluation.
 
-These are **not included** in the minimal version. The contracts reserve room without pretending to implement them.
+The minimal core still does not implement these behaviors. Version 1.1 adds
+optional **ports** for them: `SessionStore`, `EventStore` and `MemoryStore` in
+`oaf/ports.py`, with small JSON/JSONL reference stores in
+`oaf/persistence.py`. `ContextPolicy` and `ContextAssembler` cover the context
+window and rolling summary; `ProactivePolicy`, `AutonomyPolicy` and
+`OutboundPolicy` cover timing, activation limits and outbound approval.
+`ContinuityAnchor` optionally fingerprints supplied identity sources.
+
+These are contracts and development reference implementations, not production
+databases or platform integrations. A deployment must supply its own durable
+storage, summarizer, consent model and environment adapters. The contracts
+reserve room without pretending to implement a production system.
 
 ## 10. Deployment shapes
 

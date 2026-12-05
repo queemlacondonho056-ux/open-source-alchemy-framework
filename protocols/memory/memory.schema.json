@@ -13,7 +13,10 @@
     "source": {"type": "string"},
     "status": {"enum": ["active", "superseded", "archived"]},
     "created_at": {"type": "string", "format": "date-time"},
-    "metadata": {"type": "object"}
+    "metadata": {"type": "object"},
+    "last_used_at": {"type": "string"},
+    "use_count": {"type": "integer", "minimum": 0},
+    "superseded_by": {"type": "string"}
   },
   "additionalProperties": false
 }

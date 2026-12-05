@@ -14,7 +14,11 @@
     "status": {"enum": ["active", "done", "paused", "archived"]},
     "source": {"type": "string"},
     "plan": {"type": "array", "items": {"type": "string"}},
-    "metadata": {"type": "object"}
+    "metadata": {"type": "object"},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "activation_score": {"type": "number", "minimum": 0, "maximum": 1},
+    "activated_at": {"type": "string"},
+    "cooldown_until": {"type": "string"}
   },
   "additionalProperties": false
 }

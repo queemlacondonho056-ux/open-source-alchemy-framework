@@ -10,6 +10,7 @@ from .protocols import (
     AudioPlaybackEvent,
     CapabilityDescriptor,
     ConnectionState,
+    ContextBundle,
     Event,
     EventResult,
     ExpressionIntent,
@@ -30,18 +31,37 @@ from .adapters.base import BaseEnvironmentAdapter
 from .adapters.desktop_pet import DesktopPetAdapter, MockDesktopPetAdapter
 from .adapters.local_chat import LocalChatAdapter
 from .adapters.mock_environment import MockEnvironmentAdapter
+from .context import ContextAssembler, ContextPolicy
+from .continuity import ContinuityAnchor, canonical_fingerprint
+from .migrations import STATE_SCHEMA_VERSION, migrate_document
+from .policies import (
+    AutonomyPolicy,
+    OutboundPolicy,
+    ProactiveDecision,
+    ProactivePolicy,
+    WishCandidate,
+)
+from .persistence import JsonlEventStore, JsonMemoryStore, JsonSessionStore
+from .ports import EventStore, MemoryStore, SessionStore
 
 __all__ = [
     "ActionFeedback", "ActionRequest", "AdapterStatus", "AudioPlaybackEvent",
-    "CapabilityDescriptor", "ConnectionState", "Event", "EventResult",
-    "ExpressionIntent", "MemoryRecord", "SafetyPolicy", "SpeechIntent",
-    "StateSnapshot", "VisemeEvent", "WishRecord",
+    "CapabilityDescriptor", "ConnectionState", "ContextBundle", "Event",
+    "EventResult", "ExpressionIntent", "MemoryRecord", "SafetyPolicy",
+    "SpeechIntent", "StateSnapshot", "VisemeEvent", "WishRecord",
     "SoulCore", "MockSoulCore",
     "BlankPersonalityModule", "InMemoryMemoryModule", "SimpleWishModule",
     "BaseLLMAdapter", "EchoLLMAdapter", "Module",
     "BaseEnvironmentAdapter", "DesktopPetAdapter", "MockDesktopPetAdapter",
     "LocalChatAdapter", "MockEnvironmentAdapter",
+    "ContextAssembler", "ContextPolicy",
+    "ContinuityAnchor", "canonical_fingerprint",
+    "STATE_SCHEMA_VERSION", "migrate_document",
+    "AutonomyPolicy", "OutboundPolicy", "ProactiveDecision", "ProactivePolicy",
+    "WishCandidate",
+    "JsonlEventStore", "JsonMemoryStore", "JsonSessionStore",
+    "EventStore", "MemoryStore", "SessionStore",
 ]
 
-__version__ = "1.0.1"
+__version__ = "1.1.0"
 PROTOCOL_VERSION = "0.1"
