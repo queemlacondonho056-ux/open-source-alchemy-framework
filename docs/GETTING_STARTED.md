@@ -1,6 +1,15 @@
 # Getting Started
 
-## 1. Install from source
+## 0. Install from PyPI
+
+```powershell
+python -m pip install open-source-alchemy-framework
+python -c "import oaf; print(oaf.__version__)"
+```
+
+Expected: `1.1.0` or newer.
+
+## 1. Work from source
 
 ```powershell
 cd <path-to-cloned-repository>

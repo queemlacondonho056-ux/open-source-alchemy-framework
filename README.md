@@ -48,6 +48,17 @@ Nothing here claims that the Mock core, personality data, memory, wishes or refl
 
 Requirements: Python 3.12+, standard library only.
 
+Install from PyPI:
+
+```bash
+python -m pip install open-source-alchemy-framework
+python -c "import oaf; print(oaf.__version__)"
+```
+
+The installed package contains the modules, the 14 protocol schemas and the blank
+personality template. The `examples/` directory is only in the source repository,
+so the demo below requires a checkout.
+
 After cloning or unpacking the repository, run from the project root:
 
 ```bash
@@ -367,10 +378,9 @@ Version `1.1.0` adds optional long-running ports, reference persistence,
 context compaction, autonomy/proactive policies, and continuity anchors.
 
 - License: Apache License 2.0.
-- The last published release is `v1.0.1`; version `1.1.0` is the current source
-  update and is still pending owner review and a new release.
+- The current published release is `v1.1.0` on PyPI and GitHub (previous: `v1.0.1`).
 - Real social connectors and physical-world control are out of scope.
-- The framework must be reviewed by the project owner before publication.
+- Every future release is reviewed by the project owner before publication.
 
 ## Safety boundary
 
