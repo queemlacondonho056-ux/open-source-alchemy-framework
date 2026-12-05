@@ -393,6 +393,24 @@ schema = resources.protocol_json("events", "event.schema.json")
 personality = resources.blank_personality_data()
 ```
 
+## Showcase
+
+The architecture above did not start as a library. It started as the runtime of a single long-running character deployment; the framework is the part of that deployment which could be generalised and published. The control console below belongs to that original deployment and is **not** part of this package.
+
+<img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/showcase/console-redacted.jpg" width="760" alt="Control console of a long-running deployment">
+
+Read against the layers above:
+
+| Console panel | Where it sits in this framework |
+|---|---|
+| OpenClaw gateway · 2/2 channels running | an environment adapter — events in, intents out |
+| 微信 / QQ | further adapters attached to the same soul core |
+| 桌宠 · Live2D · Electron | the carrier adapter (desktop pet) |
+| 记忆 · 171 entries | a persistent store behind the `memory` module |
+| 双系统大脑 · 混合模式 | a policy choice made by that deployment, not part of the core contract |
+
+The character name, bot identifier, bridge address and data volumes have been redacted; the deployment's own code and data stay private, consistent with the boundaries stated at the top of this document.
+
 ## Important distinctions
 
 | Layer | What it means |
