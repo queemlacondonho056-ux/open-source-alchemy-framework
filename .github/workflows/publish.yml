@@ -144,6 +144,12 @@ jobs:
                   "open_source_alchemy_framework-1.0.1.tar.gz":
                       "a30cbeec8697b0aef0f09eee0019230608139215d1151b9c901d202b8ecd3456",
               },
+              "v1.1.0": {
+                  "open_source_alchemy_framework-1.1.0-py3-none-any.whl":
+                      "ed5b3d66f4d91bdfea5823307f54f3fdc15db166327a89631335f97cd440b2a3",
+                  "open_source_alchemy_framework-1.1.0.tar.gz":
+                      "804e45fbc900cf2a7ba32a59890d951694792b46d2efccf4d266eaa65d62888b",
+              },
           }
 
           if tag not in ALLOW:
