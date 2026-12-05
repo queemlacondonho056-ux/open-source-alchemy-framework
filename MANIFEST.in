@@ -12,6 +12,9 @@ recursive-include protocols *
 recursive-include templates *
 recursive-include tests *
 
+# Notebook photographs are narrative material for the README, not needed to
+# build or use the package; they stay out of the sdist to keep it small.
+exclude docs/design/origin/*.jpg
 exclude tests/last-run.txt
 global-exclude __pycache__
 global-exclude *.py[cod]

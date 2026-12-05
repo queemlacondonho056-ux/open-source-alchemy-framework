@@ -198,13 +198,64 @@ The **Soul** is defined as the core mechanism through which all modules, includi
 
 `A` is the **subject**; `B` is the **foundation**. Their concrete code mapping is intentionally undefined in this version. Do not infer it from the mock.
 
+## Origin: the notebook sketch
+
+The architecture was not designed in code first. It was drawn by hand on **2026-11-23**, before the first commit, and refined across six pages of the same notebook. Those pages are kept here as the primary source of the design.
+
+<img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/design/origin/01-core-four-nodes.jpg" width="430" alt="First sketch: personality, memory and wishes around the soul">
+
+The first sheet fixes four nodes and names each one in plain language:
+
+| Node | Handwritten note | Meaning |
+|---|---|---|
+| 人格 / Personality | 角色设定 | the character sheet; it **shapes** (塑造) the soul |
+| 记忆 / Memory | 存储反馈机制（模拟人类记忆机制） | a storage-and-feedback mechanism modelled on human memory; it feeds the soul |
+| 愿望 / Wishes | 由三者构成的复杂系统涌现 | not an input field but something that *emerges* from the other three |
+| 灵魂 / Soul | LLM 接入 | the point where the model is attached |
+
+Two relations are drawn immediately: personality **shapes** the soul, and the soul and wishes are **mutually** connected — wishes are not merely outputs of the soul; they flow back into it.
+
+<img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/design/origin/02-environment-interface.jpg" width="430" alt="Second sketch: the environment interface closes the loop">
+
+The second sheet notices what the first one is missing: a character that never meets anything cannot grow. It adds 环境接口 — an **environment interface** facing outward to 社交软件 / 桌宠 / 其它 — and wraps the whole system in a single enclosing loop.
+
+<img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/design/origin/03-slow-influence.jpg" width="430" alt="Third sketch: slow influence, internal and external triggers">
+
+The third sheet adds the two ideas that later became separate subsystems:
+
+- **缓慢影响 / slow influence** — memory should not only feed the soul in the moment, it should slowly reshape personality over time. This is what continuity anchors (`oaf/continuity.py`) and the memory lifecycle in `oaf/persistence.py` exist for.
+- **内部触发 / 外部触发** — the soul can be moved either by an internal wish or by an external event, and those two paths are not the same. This became the proactive policy in `oaf/policies.py`.
+
+The remaining sheets rework the same loop — which arrow is solid, which is dashed, and where the environment interface belongs — until the reading holds.
+
+<img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/design/origin/04-environment-loop.jpg" width="430" alt="Fourth sketch: environment interface in the loop">
+<img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/design/origin/05-refined-loop.jpg" width="430" alt="Fifth sketch: refined loop">
+
+The last page leaves an open question in the margin: whether the soul itself should be split into a fast part and a slow part, and whether wishes should be recorded locally as they form. That question is deliberately still open — v1.1.0 ships one soul core, not two.
+
+<img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/design/origin/06-fast-and-slow.jpg" width="430" alt="Sixth sketch: the fast/slow question">
+
+### What survived from the notebook
+
+| Notebook | Code |
+|---|---|
+| 人格 shapes 灵魂 | `BlankPersonalityModule.contribute_context()` → `personality` |
+| 记忆 feeds 灵魂 | `InMemoryMemoryModule` and the persistent memory store → `memories` |
+| 缓慢影响 | continuity anchors, memory lifecycle and reinforcement |
+| 灵魂 ↔ 愿望 | `SimpleWishModule.contribute_context()` → `wishes`, plus `on_event()` feedback |
+| 内部触发 / 外部触发 | `oaf/policies.py` proactive rules |
+| 环境接口 ↔ 环境 | `BaseEnvironmentAdapter` (`LocalChatAdapter`, `DesktopPetAdapter`, `MockEnvironmentAdapter`) |
+| 愿望 is emergent | wishes are contributed per turn from module state, not hard-coded as a script |
+
+> These are photographs of the author's own notebook, published as they were written.
+
 ## Architecture at a glance — the Soul at the centre
 
 The **Soul core** is not one layer among others: it is the mechanism through which personality, memory, wishes, environment adapters, protocols and resources all operate.
 
 Each module plugs in through `contribute_context()` and answers with structured context (`personality`, `memories`, `wishes`); adapters receive events and send expression intents. The arrows are therefore bidirectional: the Soul pulls context in, and pushes intents out. The protocol and resource layers are the shared substrate underneath.
 
-![Architecture: the Soul and its modules](docs/ARCHITECTURE_LAYERS.svg)
+![Architecture: the Soul and its modules](https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/ARCHITECTURE_LAYERS.svg)
 
 
 <details>
