@@ -122,4 +122,48 @@ Before any public release:
 - [ ] public claims match actual implementation;
 - [ ] human owner approval.
 
-No remote repository, upload or deployment is authorized by this project.
+### 10.1 Release order
+
+The tag must be created **after** the SHA-256 allowlist commit is on `main`.
+GitHub Actions runs the workflow file from the tagged commit, so a tag created
+first makes `release: published` fail the allowlist check within seconds — the
+failure is the fail-closed gate working correctly, not a bug.
+
+```text
+1. bump the version (pyproject.toml, oaf/__init__.py, docs, README)
+2. commit and push
+3. build:  python -m build --no-isolation --outdir .local-security\dist
+4. record the size and SHA-256 of both artifacts
+5. add them to the ALLOW map in .github/workflows/publish.yml
+6. commit and push the allowlist
+7. git tag -a vX.Y.Z -m "..."   then   git push origin refs/tags/vX.Y.Z
+8. create the GitHub Release and attach the wheel and the sdist
+9. the release event triggers the OIDC publish workflow automatically
+```
+
+If step 7 happens before step 6, wait for the failed run, then trigger
+`workflow_dispatch` with the same tag — do not move the tag.
+
+### 10.2 Attaching artifacts on Windows
+
+Artifacts built into `.local-security\dist\` may carry an ACL that does not
+include `Authenticated Users`. `Get-FileHash` still works in PowerShell, but the
+browser file picker fails with "you do not have permission to open this file",
+and dragging the file onto the Release page fails the same way.
+
+Grant read access to the two files before uploading:
+
+```powershell
+icacls "<path to artifact>" /grant "*S-1-5-11:(R)"
+```
+
+`*S-1-5-11` is `Authenticated Users`, written as a SID so the command does not
+depend on the localized group name. Revoke it once the upload is done:
+
+```powershell
+icacls "<path to artifact>" /remove "*S-1-5-11"
+```
+
+Releases are published from tagged commits through the OIDC workflow in
+`.github/workflows/publish.yml`; every release still requires explicit owner
+approval before the tag is pushed.
