@@ -308,6 +308,39 @@ The last page leaves an open question in the margin: whether the soul itself sho
 
 <img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/design/origin/06-fast-and-slow.jpg" width="430" alt="Sixth sketch: the fast/slow question">
 
+Two later sheets carry the design much further.
+
+<img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/design/origin/07-extension-list.jpg" width="430" alt="Seventh sketch: extension list, 2026-12-05">
+
+The sheet from **2026-12-05** is a list of what the character needs before it can be
+more than a chat window:
+
+1. **context pollution → a self-maintenance routine** (洗濯, "washing") — the character
+   should clean its own context instead of waiting to be restarted;
+2. **changing hardware → a three-step routine** (transfer / test / retire) with a
+   per-device backup habit;
+3. **embodied intelligence → OAF and ROS cooperating in layers**;
+4. **a rhythm mechanism → the real "internal trigger"**;
+5. **the environment interface and the memory have to be layered**: layer 1 embodied
+   robot (core, not implemented), layer 2 desktop pet and everyday chat software,
+   layer 3 social platforms.
+
+<img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/design/origin/08-dual-brain-and-layers.jpg" width="430" alt="Eighth sketch: dual-speed soul and layered interface, 2026-12-11">
+
+The sheet from **2026-12-11** answers the question left open on page six: the soul is
+drawn as 快脑 and 慢脑 — a **fast half** that runs locally and always, and a **slow half**
+that is the LLM called on demand. Two more ideas appear with it:
+
+- **节律与疲劳 / rhythm and fatigue** — the character acts on its own initiative because
+  time passes, not only because a message arrives. That is what makes the "internal
+  trigger" real instead of a scheduled job.
+- the interface is drawn again as a stack of three layers, and the page is split into
+  **核心层 (core)** and **角色外部 (external)**.
+
+The framework keeps the *shape* of these ideas — three environment layers in
+`oaf/environments.py`, trigger sources in `oaf/policies.py` — but not a dual-speed soul.
+v1.2.0 still ships one soul core; that gap is deliberate, not an oversight.
+
 ### What survived from the notebook
 
 | Notebook | Code |
@@ -316,9 +349,12 @@ The last page leaves an open question in the margin: whether the soul itself sho
 | 记忆 feeds 灵魂 | `InMemoryMemoryModule` and the persistent memory store → `memories` |
 | 缓慢影响 | continuity anchors, memory lifecycle and reinforcement |
 | 灵魂 ↔ 愿望 | `SimpleWishModule.contribute_context()` → `wishes`, plus `on_event()` feedback |
-| 内部触发 / 外部触发 | `oaf/policies.py` proactive rules |
+| 内部触发 / 外部触发 | `oaf/policies.py` proactive rules, with an explicit trigger source |
+| 节律与疲劳 (rhythm, fatigue) | still a design direction: the policy layer can carry it, the timing itself is not built in |
+| 环境接口分层 (three layers) | `EnvironmentLayer` in `oaf/environments.py`: embodied / virtual-direct / social |
 | 环境接口 ↔ 环境 | `BaseEnvironmentAdapter` (`LocalChatAdapter`, `DesktopPetAdapter`, `MockEnvironmentAdapter`) |
 | 愿望 is emergent | wishes are contributed per turn from module state, not hard-coded as a script |
+| 快脑 / 慢脑 (fast and slow soul) | **not implemented** — v1.2.0 ships one soul core |
 
 > These are photographs of the author's own notebook, published as they were written.
 
@@ -328,6 +364,8 @@ The **Soul core** is not one layer among others: it is the mechanism through whi
 
 Each module plugs in through `contribute_context()` and answers with structured context (`personality`, `memories`, `wishes`); adapters receive events and send expression intents. The arrows are therefore bidirectional: the Soul pulls context in, and pushes intents out. The protocol and resource layers are the shared substrate underneath.
 
+The diagram also shows where the 2026-12-11 sheet points: a soul drawn in two speeds, and an interface drawn in three layers. In v1.2.0 only the interface layers are real code (`EnvironmentLayer`); the fast/slow split is still a drawing on a page, and the picture says so rather than pretending otherwise.
+
 ![Architecture: the Soul and its modules](https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/ARCHITECTURE_LAYERS.svg)
 
 
@@ -335,24 +373,30 @@ Each module plugs in through `contribute_context()` and answers with structured 
 <summary>Plain-text version</summary>
 
 ```text
-                 +--------------+   +--------------+
-                 | Personality  |   |    Memory    |
-                 +------+-------+   +------+-------+
-                        |  context / events  |
-                 +------v------------------v-------+
-                 |            SOUL CORE            |
-                 |  lifecycle  ·  coordination     |
-                 |  build_context  ·  deliver      |
-                 +------^------------------^-------+
-                        |                  |
-                 +------+-------+   +------+-------+
-                 |    Wishes    |   | Environment  |
-                 +--------------+   +--------------+
-   ----------------------------------------------------
-     Protocol layer   (14 JSON Schemas + dataclasses)
-   ----------------------------------------------------
-     Resource layer   (oaf.resources · templates/)
-   ----------------------------------------------------
+                     +----------------+
+                     |  Personality   |
+                     +--------+-------+
+             slow influence   | shapes
+                              v
+ +--------+   +--------------------------------+   +----------------+
+ | Memory |-->|           SOUL CORE            |-->|  Environment   |
+ | store  |   |  +----------+  +-------------+ |   |  interface     |
+ | decay  |   |  |Fast brain|  | Slow brain  | |<--|  1 embodied    |
+ +--------+   |  | local    |  | LLM on call | |   |  2 pet · chat  |
+              |  +----------+  +-------------+ |   |  3 social      |
+ +--------+   |  coordination · delivery policy|   +----------------+
+ | Rhythm |-->|                                |            |
+ | fatigue|   +---------------+---------------+            v
+ +--------+                   |                   +----------------+
+                              v                   |    External    |
+                    +----------------+            |   environment  |
+                    |     Wishes     |            +----------------+
+                    +----------------+
+ ----------------------------------------------------------------
+   Protocol layer   (dataclasses + 14 JSON Schemas)
+ ----------------------------------------------------------------
+   Resource layer   (oaf.resources · protocols/ · templates/)
+ ----------------------------------------------------------------
 ```
 
 </details>
