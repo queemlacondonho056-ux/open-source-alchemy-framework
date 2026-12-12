@@ -7,7 +7,7 @@
   "properties": {
     "state": {"enum": ["created", "initialized", "starting", "running", "stopping", "stopped", "failed"]},
     "version": {"type": "integer", "minimum": 1},
-    "timestamp": {"type": "string", "format": "date-time"},
+    "timestamp": {"type": "string", "format": "date-time", "description": "RFC 3339 with an explicit offset; canonical UTC milliseconds."},
     "modules": {
       "type": "array",
       "items": {

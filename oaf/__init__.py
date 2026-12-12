@@ -21,6 +21,21 @@ from .protocols import (
     VisemeEvent,
     WishRecord,
 )
+from .time import (
+    is_aware,
+    normalize_timestamp,
+    parse_timestamp,
+    timestamp_key,
+    utcnow,
+)
+from .environments import (
+    ChannelCoordinator,
+    ChannelRequest,
+    ChannelRoute,
+    ChannelSpec,
+    EnvironmentLayer,
+    UnknownChannelError,
+)
 from .core.soul_core import MockSoulCore, SoulCore
 from .modules.personality import BlankPersonalityModule
 from .modules.memory import InMemoryMemoryModule
@@ -54,6 +69,9 @@ __all__ = [
     "BaseLLMAdapter", "EchoLLMAdapter", "Module",
     "BaseEnvironmentAdapter", "DesktopPetAdapter", "MockDesktopPetAdapter",
     "LocalChatAdapter", "MockEnvironmentAdapter",
+    "ChannelCoordinator", "ChannelRequest", "ChannelRoute", "ChannelSpec",
+    "EnvironmentLayer", "UnknownChannelError",
+    "utcnow", "parse_timestamp", "normalize_timestamp", "timestamp_key", "is_aware",
     "ContextAssembler", "ContextPolicy",
     "ContinuityAnchor", "canonical_fingerprint",
     "STATE_SCHEMA_VERSION", "migrate_document",
@@ -63,5 +81,5 @@ __all__ = [
     "EventStore", "MemoryStore", "SessionStore",
 ]
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 PROTOCOL_VERSION = "0.1"

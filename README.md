@@ -140,6 +140,74 @@ See [LONG_RUNNING.md](docs/LONG_RUNNING.md) for the contracts and tradeoffs.
 The reference stores are single-process development stores, not a production
 database.
 
+## Environment interface layers
+
+The framework separates environments into three layers. The contracts are public;
+real platform and hardware connectors are intentionally out of scope.
+
+| Layer | Examples | Boundary |
+| --- | --- | --- |
+| Embodied | robot body, actuators, sensors | independent safety gate; a model never drives actuators directly |
+| Virtual-direct | desktop pet, local chat, voice, video | direct interaction; expressions, speech and media stay in the adapter |
+| Social | public/semi-public platforms, other agents | rate limits, approval, provenance and audit; no private context |
+
+All layers share one core identity. A layer is an environment boundary, not a
+second character. Adapters resolve their session, visibility and capability
+through `ChannelCoordinator`; they do not build personality or memory.
+
+```python
+from oaf import ChannelCoordinator, ChannelRequest, ChannelSpec, EnvironmentLayer
+
+coordinator = ChannelCoordinator()
+coordinator.register(ChannelSpec(
+    channel_id="desktop",
+    layer=EnvironmentLayer.VIRTUAL_DIRECT,
+    session_prefix="desktop",
+    capabilities=("text_in", "text_out", "expression", "speech"),
+    media=("image",),
+    single_session=True,
+))
+coordinator.register(ChannelSpec(
+    channel_id="public-feed",
+    layer=EnvironmentLayer.SOCIAL,
+    session_prefix="social",
+    capabilities=("text_in", "text_out"),
+    surfaces=("public",),
+    default_surface="public",
+))
+route = coordinator.route(ChannelRequest(
+    channel="desktop", peer_id="owner", idempotency_key="msg-42",
+))
+```
+
+See [ENVIRONMENT_LAYERS.md](docs/ENVIRONMENT_LAYERS.md) for the layer rules and
+the coordinator contract.
+
+## Timestamp contract
+
+> 时间戳统一：从本版本起，框架内所有事件、状态快照、适配器导入和持久化记录都使用
+> 带时区的 RFC 3339 时间；新模块必须先接入 `oaf.time`，再接入核心。
+
+Every stored timestamp is an **RFC 3339 string with an explicit offset**; the
+canonical form is UTC with millisecond precision. Naive timestamps are accepted
+only at an import boundary and must be normalized before storage.
+
+```python
+from oaf import utcnow, normalize_timestamp, timestamp_key
+
+utcnow()                                      # new event clock
+normalize_timestamp("2026-12-13T08:34:50.123+08:00")
+timestamp_key(value)                          # sort by real time
+```
+
+- new modules use `utcnow()`, never `datetime.now().isoformat()`;
+- adapters normalize imported timestamps with `normalize_timestamp()`;
+- replay and memory recency sort with `timestamp_key()`, never `str(ts)`;
+- `Event.timestamp` and `StateSnapshot.timestamp` follow this contract.
+
+This rule applies to every current and future environment layer. See
+[TIMESTAMPS.md](docs/TIMESTAMPS.md) and the helpers in `oaf/time.py`.
+
 ## Developer entry points
 
 ```text
@@ -158,11 +226,14 @@ Docs:
 - [MODULE_DEVELOPMENT.md](docs/MODULE_DEVELOPMENT.md)
 - [LLM_INTEGRATION.md](docs/LLM_INTEGRATION.md)
 - [ENVIRONMENT_ADAPTER.md](docs/ENVIRONMENT_ADAPTER.md)
+- [ENVIRONMENT_LAYERS.md](docs/ENVIRONMENT_LAYERS.md) — embodied / virtual-direct /
+  social layers and the channel coordinator contract
+- [TIMESTAMPS.md](docs/TIMESTAMPS.md) — RFC 3339, normalization and sort rules
 - [MULTI_CHARACTER.md](docs/MULTI_CHARACTER.md)
 - [LONG_RUNNING.md](docs/LONG_RUNNING.md) — persistence, context compaction,
   proactive/autonomy policies, continuity and migration
 
-The package version is `1.1.0`; the previous release label was `v1.0.1`.
+The package version is `1.2.0`; the previous release label was `v1.1.0`.
 
 ## Repository map
 
@@ -173,6 +244,8 @@ oaf/                  public package
   core/               lifecycle, coordination, event processing, status, mock core
   modules/            module base, blank personality, minimal memory/wishes, LLM adapter
   adapters/           environment base, local chat, mock environment, desktop pet
+  environments.py     environment layers, channel registry and coordinator
+  time.py             canonical RFC 3339 timestamps and sort keys
   ports.py            optional long-running storage protocols
   persistence.py      JSON/JSONL reference stores
   context.py          history, summaries, compaction policy
@@ -231,7 +304,7 @@ The remaining sheets rework the same loop — which arrow is solid, which is das
 <img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/design/origin/04-environment-loop.jpg" width="430" alt="Fourth sketch: environment interface in the loop">
 <img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/design/origin/05-refined-loop.jpg" width="430" alt="Fifth sketch: refined loop">
 
-The last page leaves an open question in the margin: whether the soul itself should be split into a fast part and a slow part, and whether wishes should be recorded locally as they form. That question is deliberately still open — v1.1.0 ships one soul core, not two.
+The last page leaves an open question in the margin: whether the soul itself should be split into a fast part and a slow part, and whether wishes should be recorded locally as they form. That question is deliberately still open — v1.2.0 ships one soul core, not two.
 
 <img src="https://raw.githubusercontent.com/queemlacondonho056-ux/open-source-alchemy-framework/main/docs/design/origin/06-fast-and-slow.jpg" width="430" alt="Sixth sketch: the fast/slow question">
 
@@ -290,7 +363,7 @@ The protocol and resource layers define contracts only: no character persona, me
 
 | Flow | Call chain |
 |---|---|
-| Event in | environment → `adapter.receive(event)` → `core.receive_event()` → `EventProcessor` → module `on_event()` → `EventResult` |
+| Event in | environment → `ChannelCoordinator.route()` → `adapter.receive(event)` → `core.receive_event()` → `EventProcessor` → module `on_event()` → `EventResult` |
 | Context build | `core.build_context(session, text)` → each module `contribute_context()` → merged `ContextBundle` |
 | Expression out | `core.deliver(intent)` → `SafetyPolicy.check()` → `DeliveryReceipt` → `adapter.send(intent)` |
 
@@ -305,6 +378,8 @@ The protocol and resource layers define contracts only: no character persona, me
 | Wishes | `Module` | `contribute_context()` returning `{"wishes": [...]}` | own `feedback` |
 | LLM | `BaseLLMAdapter` / `LLMAdapter` | `complete(messages, **kwargs) -> str` | `adapter_id` |
 | Environment or pet | `BaseEnvironmentAdapter` | `send(intent) -> dict` | `start`, `stop`, `health` |
+| Channel routing | `ChannelCoordinator` / `ChannelSpec` | `route(ChannelRequest)` | layer, session, surface, capabilities |
+| Timestamps | `oaf.time` | `utcnow()` / `normalize_timestamp()` | `parse_timestamp`, `timestamp_key`, `is_aware` |
 | Whole kernel | `SoulCore` (ABC) | the nine abstract methods | — |
 
 ## Embedding recipes
@@ -420,7 +495,7 @@ The character name, bot identifier, bridge address and data volumes have been re
 | Public interface | Contracts in `protocols/`, `oaf/ports.py` and `docs/INTERFACES.md` |
 | Mock implementation | `MockSoulCore` and minimal modules; for learning and tests |
 | Reference runtime pieces | JSON/JSONL stores, context policy and decision policies; development references, not production services |
-| Not implemented | Provider-specific real LLM integrations, social platforms, production databases, Live2D/3D/ROS2 control |
+| Not implemented | Provider-specific real LLM integrations, social platform connectors, production databases, Live2D/3D/ROS2 control |
 
 Nothing here claims that the mock has subjective experience, consciousness, autonomous self-modification, or the full capability of the private system.
 
@@ -429,6 +504,9 @@ Nothing here claims that the mock has subjective experience, consciousness, auto
 - [CONCEPT.md](docs/CONCEPT.md) — the forge metaphor and design principles
 - [GETTING_STARTED.md](docs/GETTING_STARTED.md) — install, run, resources
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — layers, flows and relationships
+- [ENVIRONMENT_LAYERS.md](docs/ENVIRONMENT_LAYERS.md) — embodied / virtual-direct /
+  social layers and channel coordination
+- [TIMESTAMPS.md](docs/TIMESTAMPS.md) — RFC 3339 timestamp contract
 - [INTERFACES.md](docs/INTERFACES.md) — event and module contracts
 - [CORE_SPEC.md](docs/CORE_SPEC.md) — public soul-core contract
 - [MODULE_GUIDE.md](docs/MODULE_GUIDE.md) — extending personality, memory and wishes
@@ -443,11 +521,16 @@ The implementation, license, security, test and original-project integrity revie
 
 ## Status
 
-Version `1.1.0` adds optional long-running ports, reference persistence,
-context compaction, autonomy/proactive policies, and continuity anchors.
+Version `1.2.0` adds the environment-layer / channel-coordinator contract and the
+RFC 3339 timestamp contract described above. Version `1.1.0` added optional
+long-running ports, reference persistence, context compaction,
+autonomy/proactive policies, and continuity anchors.
+
+Connectors themselves remain out of scope: the framework ships the contract, not
+a WeChat, QQ or Bilibili client.
 
 - License: Apache License 2.0.
-- The current published release is `v1.1.0` on PyPI and GitHub (previous: `v1.0.1`).
+- The current published release is `v1.1.0` on PyPI and GitHub; version `1.2.0` is the current source and the next release.
 - Real social connectors and physical-world control are out of scope.
 - Every future release is reviewed by the project owner before publication.
 

@@ -59,6 +59,34 @@ Unsupported requests must be rejected, not silently treated as successful.
 
 ## 5. Future carriers
 
+Place a new carrier in exactly one environment layer:
+
+| Carrier | Layer | Required extra control |
+| --- | --- | --- |
+| robot / actuator / sensor | embodied | independent safety gate and command approval |
+| desktop pet / local chat / voice / video | virtual-direct | capability declaration, media boundary, user consent |
+| public or semi-public platform | social | rate limits, approval, provenance, audit |
+
+Before implementing a carrier, register a `ChannelSpec` with the
+`ChannelCoordinator` and normalize imported timestamps with `oaf.time`:
+
+```python
+from oaf import ChannelSpec, EnvironmentLayer, normalize_timestamp
+
+spec = ChannelSpec(
+    channel_id="my-carrier",
+    layer=EnvironmentLayer.VIRTUAL_DIRECT,
+    session_prefix="my-carrier",
+    capabilities=("text_in", "text_out", "expression"),
+    media=("image",),
+)
+event_timestamp = normalize_timestamp(raw_platform_time)
+```
+
+The adapter translates the carrier; it does not build personality, memory or
+prompts. See [ENVIRONMENT_LAYERS.md](ENVIRONMENT_LAYERS.md) and
+[TIMESTAMPS.md](TIMESTAMPS.md).
+
 - CLI
 - Web
 - Live2D

@@ -99,6 +99,21 @@ The core does not know about QQ, WeChat, HTTP, WebSocket, Live2D, Godot or ROS2.
 
 `DesktopPetAdapter` is a public carrier-neutral specialization for desktop environments. It declares text, expression, action, speech, playback, viseme, status and reconnect capabilities. The concrete Live2D/3D mapping stays in the developer's adapter.
 
+#### 3.4.1 Environment layers and channel coordination
+
+The public environment contract distinguishes three layers:
+
+- **embodied** — sensors and actuators; an independent safety gate is mandatory;
+- **virtual-direct** — desktop pet, local chat, voice, video;
+- **social** — public/semi-public platforms with rate, approval and provenance.
+
+A `ChannelCoordinator` maps an adapter request to a stable layer, session,
+surface and capability set. It is a small policy library, not a service and not
+a second character. See [ENVIRONMENT_LAYERS.md](ENVIRONMENT_LAYERS.md).
+
+All timestamps crossing an adapter boundary follow the RFC 3339 contract in
+[TIMESTAMPS.md](TIMESTAMPS.md).
+
 ### 3.5 Expression and action layer
 
 `ExpressionIntent` describes what the character wants to express:
@@ -234,7 +249,7 @@ All modules and the mock/real core in one process. This is the default example.
 
 ### Multi-process
 
-The core interface becomes an RPC boundary. Events need correlation ids and durable status; otherwise duplicate/lost events become likely.
+The core interface becomes an RPC boundary. Events need correlation ids and durable status; otherwise duplicate/lost events become likely. Adapters should resolve sessions/surfaces through the same channel coordinator rules and normalize timestamps at the boundary.
 
 ### Distributed
 

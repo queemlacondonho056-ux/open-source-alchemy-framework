@@ -11,9 +11,7 @@ from enum import Enum
 from typing import Any
 from uuid import uuid4
 
-
-def utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+from .time import is_aware, utcnow
 
 
 def new_id(prefix: str) -> str:
@@ -63,6 +61,8 @@ class Event:
             raise ValueError(f"invalid event status: {self.status}")
         if not isinstance(self.payload, dict) or not isinstance(self.metadata, dict):
             raise ValueError("payload and metadata must be objects")
+        if not is_aware(self.timestamp):
+            raise ValueError("timestamp must be RFC 3339 with an explicit offset")
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -102,6 +102,8 @@ class StateSnapshot:
             raise ValueError(f"invalid state: {self.state}")
         _integer(self.version, "version", 1)
         _text(self.timestamp, "timestamp")
+        if not is_aware(self.timestamp):
+            raise ValueError("timestamp must be RFC 3339 with an explicit offset")
         if not isinstance(self.modules, list) or not isinstance(self.errors, list):
             raise ValueError("modules and errors must be lists")
         if not isinstance(self.metadata, dict):

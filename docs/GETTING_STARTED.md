@@ -7,7 +7,7 @@ python -m pip install open-source-alchemy-framework
 python -c "import oaf; print(oaf.__version__)"
 ```
 
-Expected: `1.1.0` or newer.
+Expected: `1.2.0` or newer.
 
 ## 1. Work from source
 

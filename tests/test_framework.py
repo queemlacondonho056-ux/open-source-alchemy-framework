@@ -183,7 +183,9 @@ class IndependenceTests(unittest.TestCase):
         forbidden = "D:" + "\\DSH\\" + "\u9cb8\u9c7c\u5a18\u89d2\u8272"
         for path in ROOT.rglob("*"):
             if path.is_file() and path.suffix in {".py", ".md", ".json", ".toml", ".txt"}:
-                if "__pycache__" in path.parts:
+                if "__pycache__" in path.parts or ".local-security" in path.parts:
+                    # .local-security is gitignored release-tooling, not the
+                    # published framework tree.
                     continue
                 text = path.read_text(encoding="utf-8", errors="ignore")
                 self.assertNotIn(forbidden, text, str(path))

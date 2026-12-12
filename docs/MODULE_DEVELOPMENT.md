@@ -73,3 +73,10 @@ It implements all three roles externally and registers them without changing `oa
 - Other modules continue; the error is recorded.
 - Do not silently swallow errors.
 - Do not execute irreversible actions from a module without policy/approval.
+
+## 7. Timestamp rule
+
+A new module does not define its own clock format. Use `oaf.time.utcnow()` for
+new values, normalize imported values with `normalize_timestamp()`, and sort
+with `timestamp_key()`. A naive `datetime.now().isoformat()` is not accepted.
+See [TIMESTAMPS.md](TIMESTAMPS.md).
