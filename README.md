@@ -530,7 +530,7 @@ Connectors themselves remain out of scope: the framework ships the contract, not
 a WeChat, QQ or Bilibili client.
 
 - License: Apache License 2.0.
-- The current published release is `v1.1.0` on PyPI and GitHub; version `1.2.0` is the current source and the next release.
+- The current published release is `v1.2.0` on PyPI and GitHub (previous: `v1.1.0`).
 - Real social connectors and physical-world control are out of scope.
 - Every future release is reviewed by the project owner before publication.
 
